@@ -1,0 +1,36 @@
+[
+  {
+    "trip_id": "trial-early-batch",
+    "title": "历史试算：早班预约批（含晚到补录所属批次），试算时刻 11000",
+    "text": "earlybatch",
+    "context": {
+      "window": [8400, 10800],
+      "requested": 1,
+      "zone": "earlybatch",
+      "required": ["blanket"],
+      "vehicle_volume": 2000,
+      "vehicle_mass": 500,
+      "door_width_cm": 120,
+      "max_stops": 12
+    },
+    "limit": 5,
+    "at": 11000
+  },
+  {
+    "trip_id": "trial-mix-prep",
+    "title": "历史试算：混跑车-07 当班预约批在发布前的预演（当时生效 sort-v1-diversity）",
+    "text": "m7gamma",
+    "context": {
+      "window": [14400, 18000],
+      "requested": 1,
+      "zone": "m7gamma",
+      "required": ["blanket"],
+      "vehicle_volume": 1600,
+      "vehicle_mass": 600,
+      "door_width_cm": 110,
+      "max_stops": 12
+    },
+    "limit": 4,
+    "at": 11000
+  }
+]

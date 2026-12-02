@@ -1,0 +1,41 @@
+{
+  "expected_cursor": 1,
+  "effective": 13500,
+  "note": "晚到补录：记录上的预约时段为 [8800,10300]（早于历史试算时刻 11000 之后的... 实为更早的早班批次），但送达/绑定时间 updated=13500。change 事件不带顶层 at，Mutation 以 record.updated 作为绑定时间，因此历史试算 at=11000 时 live() 判定 updated>at 不可见，且 frame(11000) 只取 cursor=1 旧版。",
+  "patch": {
+    "changes": [
+      {
+        "action": "upsert",
+        "id": "bk-late-01",
+        "record": {
+          "id": "bk-late-01",
+          "label": "Late backfill south sideboard",
+          "group": "storage",
+          "text": "Late backfill south sideboard",
+          "tags": ["earlybatch", "wood", "furniture"],
+          "roles": [],
+          "begin": 8400,
+          "until": 21600,
+          "updated": 13500,
+          "meta": {
+            "capacity": 2,
+            "reserved": 0,
+            "handles": ["blanket"],
+            "slot": [8800, 10300],
+            "collection_code": "S-EARLY-2",
+            "volume_l": 200,
+            "mass_kg": 26,
+            "lift_width_cm": 96,
+            "short_side_cm": 72,
+            "zone": "earlybatch",
+            "biz_zone": "south",
+            "trip_scope": "historical-early-batch",
+            "backfill": true,
+            "arrival_clock": 13500,
+            "appointment_slot": [8800, 10300]
+          }
+        }
+      }
+    ]
+  }
+}

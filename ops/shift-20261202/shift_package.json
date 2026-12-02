@@ -1,0 +1,77 @@
+{
+  "release_id": "SHIFT-RELEASE-20261202-NORTH-V2",
+  "title": "新版排序 sort-v2-density 当班放行",
+  "shift_date": "2026-12-02",
+  "shift_name": "早班旧家具循环回收",
+  "clock_convention": "固定演练时钟（UTC 秒刻度），与 sample_data/salvage_pickups.json 的固定时钟约定一致；所有请求显式携带 at，所有发布显式携带 effective，不依赖运行墙钟。",
+  "actor": {"key": "lift-desk", "roles": ["logistics"], "operator": true},
+  "timeline": {
+    "seed_effective": 6000,
+    "backfill_effective": 13500,
+    "release_effective": 14000,
+    "historical_trial_at": 11000,
+    "shift_decision_at": 14400,
+    "collect_cutoff": 18000
+  },
+  "expected_cursors": {"seed": 1, "backfill": 2, "release": 3},
+  "publication_files": {
+    "seed": "seed_shift.json",
+    "backfill": "publish_backfill.json",
+    "release": "publish_v2.json"
+  },
+  "sorting_versions": {
+    "legacy_production": "sort-v1-diversity",
+    "new_release": "sort-v2-density",
+    "guard_profile": "v1-agreed",
+    "new_profile": "v2-density",
+    "legacy_ab_profile": "v1-diversity"
+  },
+  "late_backfill": {
+    "record_id": "bk-late-01",
+    "arrival_updated": 13500,
+    "appointment_begin": 8400,
+    "appointment_slot": [8800, 10300],
+    "historical_trial_at": 11000,
+    "rule": "历史试算按到达/绑定时间 updated 裁剪，晚到补录即使预约时间更早也不得计入。"
+  },
+  "trips": [
+    {
+      "trip_id": "trip-north-01",
+      "title": "北区单跑 北车-01",
+      "biz_zones": ["north"],
+      "ticket": "tickets/trip-north-01.json",
+      "official_profile": "v2-density",
+      "ab_profiles": ["v1-diversity", "v2-density"],
+      "agreed_stops": ["N-STOP-1", "N-STOP-2", "N-STOP-3", "N-STOP-4", "N-STOP-5"],
+      "release_expectation": "new_gain"
+    },
+    {
+      "trip_id": "trip-north-02",
+      "title": "北区单跑 北车-02",
+      "biz_zones": ["north"],
+      "ticket": "tickets/trip-north-02.json",
+      "official_profile": "v2-density",
+      "ab_profiles": ["v1-diversity", "v2-density"],
+      "agreed_stops": ["N2-STOP-1", "N2-STOP-2", "N2-STOP-3"],
+      "release_expectation": "new_gain"
+    },
+    {
+      "trip_id": "trip-mix-07",
+      "title": "南北混跑 车-07（同一趟车接北区与南区）",
+      "biz_zones": ["north", "south"],
+      "ticket": "tickets/trip-mix-07.json",
+      "official_profile": "v1-agreed",
+      "ab_profiles": ["v1-diversity", "v2-density", "v1-agreed"],
+      "agreed_stops": ["N-MIX-1", "S-AGREE-01", "S-AGREE-02"],
+      "south_agreed_stops": ["S-AGREE-01", "S-AGREE-02"],
+      "release_expectation": "guard_mixed_trip"
+    }
+  ],
+  "historical_trial_batch": "trials/historical_trial_batch.json",
+  "release_policy": {
+    "north_solo": "北区单跑趟车当班启用新版 v2-density；新版放宽同组上限并降低冗余惩罚，在收车前可多装同区家具。",
+    "mixed_trip": "南北混跑趟车 trip-mix-07 不切换裸 v2-density：A/B 试算显示裸新版会挤出南区约定取件点 S-AGREE-02；该趟车固定使用发布内的 v1-agreed 约约保护档（密度簇每类至多 1 件），保证 N-MIX-1/S-AGREE-01/S-AGREE-02 全部按约签单。",
+    "blocking_decision": "混跑趟车的风险由趟车级 profile 隔离兜底，不需要推迟北区上线；结论为带护栏放行（RELEASE_NORTH_WITH_GUARD），该趟车不拖住北区上线。",
+    "trial_ledger": "历史试算与 A/B 对比全部在内存计算，不写 receipts/装车单；正式装车单仅由 official decide 落账且按 (actor,request,cursor) 幂等，重跑与回读不新增行。"
+  }
+}

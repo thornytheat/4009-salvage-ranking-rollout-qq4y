@@ -1,22 +1,57 @@
-from ..domain import InputError
+from ..domain import InputError, integer, number
 from .contracts import RankTuning, Selection
 from .ordering import choose, decision_metrics
+
+
+def resolve_policy(query, section):
+    """Resolve the ranking policy for one search ticket.
+
+    The flat ``config.ranking`` mapping is the legacy single-policy form and is
+    honored exactly as before. A release may additionally declare named
+    ``profiles``; a ticket selects one through ``context.sort_profile`` so a
+    shift release can route some trips to the new sorting while a guarded trip
+    stays on the agreed legacy profile within the same edition.
+    """
+    if not isinstance(section, dict):
+        raise InputError('invalid rank settings')
+    profiles = section.get('profiles')
+    requested = query.loading_requirements.get('sort_profile')
+    if requested is not None and not isinstance(requested, str):
+        raise InputError('sort_profile must be a profile name')
+    if requested:
+        if not isinstance(profiles, dict) or requested not in profiles:
+            raise InputError(f'unknown ranking profile: {requested}')
+        override = profiles[requested]
+        if not isinstance(override, dict):
+            raise InputError('ranking profile must be an object')
+        effective = {**section, **override}
+        tune = RankTuning.parse(effective)
+        provenance = {'profile': requested,
+                      'ranking_version': effective.get('version', section.get('version')),
+                      'profile_version': override.get('version')}
+        return tune, effective, provenance
+    tune = RankTuning.parse(section)
+    return tune, section, {'profile': 'flat', 'ranking_version': section.get('version')}
 
 
 def _base_rank(query, offers, source, frame):
     if source.pickup_revision != frame.pickup_revision:
         raise InputError('ordering received a different release')
     section = frame.data.get('config', {}).get('ranking', {})
-    if not isinstance(section, dict):
-        raise InputError('invalid rank settings')
-    tune = RankTuning.parse(section)
+    tune, policy_section, provenance = resolve_policy(query, section)
     if not offers:
         return Selection.absent('no-eligible-retrieval')
     filtered = tuple(item for item in offers if item.score >= tune.minimum)
     if not filtered:
         return Selection.absent('below-retrieval-floor', evaluated=len(offers))
-    choice = choose(query, filtered, source, tune, section)
-    collection_basis = choice.loading_summary | {'metrics':decision_metrics(query,choice,tune)}
+    choice = choose(query, filtered, source, tune, policy_section)
+    policy_evidence = {**provenance,
+                       'parameters': {'minimum_score': tune.minimum, 'fresh_seconds': tune.horizon,
+                                      'group_cap': tune.diversity,
+                                      'similarity_penalty': number(policy_section.get('similarity_penalty', .18), 'redundancy penalty', 0, 1),
+                                      'urgent_seconds': integer(policy_section.get('urgent_seconds', 900), 'urgency horizon', 1, 86400)}}
+    collection_basis = choice.loading_summary | {'metrics':decision_metrics(query,choice,tune),
+                                                'ranking_policy': policy_evidence}
     return Selection(choice.selected_loads,collection_basis,choice.cause)
 
 

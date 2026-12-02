@@ -31,3 +31,20 @@ Compose 使用固定时钟的演示档案，端口只绑定本机。演示请求
 `cli seed` 写入初始示例，`cli publish FILE` 发布增量，`cli versions` 查看切换历史。
 `cli load-plan FILE` 执行在线决策，`cli inspect FILE` 查看分模块证据，`cli rollback FILE` 恢复历史快照。
 `FILE` 支持 `-` 作为标准输入。CLI 命令通过 `PYTHONPATH=src python3 -m liftshare.cli` 调用。
+
+## 当班放行演练：北区新版排序上线（2026-12-02）
+
+`ops/shift-20261202/` 是一次完整的当班放行作业包：经发布入口发布 `sort-v2-density`
+新版排序，用同一批预约回读各趟车实际使用的排序，并产出当班放行回执
+`ops/shift-20261202/out/shift_release_receipt.md`。结论：北区两趟单跑启用新版后
+多搬 3 件且约定点不减；南北混跑 `trip-mix-07` 裸新版会漏掉南区 `S-AGREE-02`，
+固定走 `v1-agreed` 保护档，不拖住北区上线；晚到补录不计入历史试算，试算重跑不新增
+正式装车单。一键复现：
+
+```sh
+bash scripts/run_shift_release.sh
+.venv/bin/python -m pytest -q   # 含 tests/test_shift_release.py 的 4 项端到端校验
+```
+
+编排逻辑在 `src/liftshare/shift_release.py`；排序 profile/版本证据由
+`route_diversity` 的 `ranking_policy` 输出到回执。

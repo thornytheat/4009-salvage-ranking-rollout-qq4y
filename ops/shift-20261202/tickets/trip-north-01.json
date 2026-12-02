@@ -1,0 +1,18 @@
+{
+  "trip_id": "trip-north-01",
+  "title": "北区单跑 北车-01",
+  "text": "n1alpha",
+  "context": {
+    "window": [14400, 18000],
+    "requested": 1,
+    "zone": "n1alpha",
+    "required": ["blanket"],
+    "vehicle_volume": 3000,
+    "vehicle_mass": 600,
+    "door_width_cm": 120,
+    "max_stops": 12,
+    "sort_profile": "v2-density"
+  },
+  "limit": 7,
+  "at": 14400
+}

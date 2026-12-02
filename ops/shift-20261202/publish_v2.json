@@ -1,0 +1,43 @@
+{
+  "expected_cursor": 2,
+  "effective": 14000,
+  "note": "回收规则发布入口的新版排序发布（cursor=3）。默认 flat 参数即新版 sort-v2-density（北区密度优先：放宽同组上限、降低冗余惩罚、拉长紧迫窗口）。profiles 供同一当班批次按趟车显式选择：v1-diversity 为发布前旧排序的 A/B 基线；v1-agreed 为南北混跑趟车的约约保护档（密度簇每类至多 1 件，强多样性惩罚）；v2-density 为北区单跑实际启用档。",
+  "patch": {
+    "config": {
+      "ranking": {
+        "version": "sort-v2-density",
+        "minimum_score": 0,
+        "fresh_seconds": 86400,
+        "group_cap": 4,
+        "similarity_penalty": 0.05,
+        "urgent_seconds": 3600,
+        "profiles": {
+          "v1-diversity": {
+            "version": "sort-v1-diversity",
+            "minimum_score": 0,
+            "fresh_seconds": 86400,
+            "group_cap": 2,
+            "similarity_penalty": 0.18,
+            "urgent_seconds": 900
+          },
+          "v1-agreed": {
+            "version": "sort-v1-agreed",
+            "minimum_score": 0,
+            "fresh_seconds": 86400,
+            "group_cap": 1,
+            "similarity_penalty": 0.22,
+            "urgent_seconds": 7200
+          },
+          "v2-density": {
+            "version": "sort-v2-density",
+            "minimum_score": 0,
+            "fresh_seconds": 86400,
+            "group_cap": 4,
+            "similarity_penalty": 0.05,
+            "urgent_seconds": 3600
+          }
+        }
+      }
+    }
+  }
+}
